@@ -12,6 +12,8 @@ export default function Register({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,7 +37,6 @@ export default function Register({
     setSubmitting(true);
     try {
       await api.register({ username, password });
-      // After registration, log in automatically
       await api.login({ username, password });
       const currentUser = await api.me();
       onRegister(currentUser);
@@ -50,6 +51,11 @@ export default function Register({
 
   return (
     <div className="auth-form">
+      <div className="auth-header">
+        <div className="auth-brand">DukaanAI</div>
+        <p className="auth-subtitle">Kirana ka hisaab, aawaaz se</p>
+      </div>
+
       <h2>Create Account</h2>
       <p className="muted">Register your shopkeeper account</p>
 
@@ -66,30 +72,53 @@ export default function Register({
             required
             minLength={3}
             maxLength={50}
+            autoComplete="username"
           />
         </div>
-        <div className="form-field">
+        <div className="form-field password-field">
           <label>Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="&bull;&bull;&bull;&bull;&bull;&bull;"
-            required
-            minLength={6}
-            maxLength={128}
-          />
+          <div className="password-input-wrapper">
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              required
+              minLength={6}
+              maxLength={128}
+              autoComplete="new-password"
+            />
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
+          </div>
         </div>
-        <div className="form-field">
+        <div className="form-field password-field">
           <label>Confirm Password</label>
-          <input
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="&bull;&bull;&bull;&bull;&bull;&bull;"
-            required
-            minLength={6}
-          />
+          <div className="password-input-wrapper">
+            <input
+              type={showConfirmPassword ? "text" : "password"}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Enter your password again"
+              required
+              minLength={6}
+              autoComplete="new-password"
+            />
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+            >
+              {showConfirmPassword ? "🙈" : "👁️"}
+            </button>
+          </div>
         </div>
         <button className="btn btn-primary" type="submit" disabled={submitting}>
           {submitting ? "Creating account&hellip;" : "Create Account"}
@@ -99,7 +128,7 @@ export default function Register({
       <p className="muted auth-hint">
         Already have an account?{" "}
         <button type="button" className="link-button" onClick={onSwitchToLogin}>
-          Sign In
+          Sign in
         </button>
       </p>
     </div>

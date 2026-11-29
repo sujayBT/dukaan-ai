@@ -1,4 +1,10 @@
-import type { ParseResult, Summary, Transaction, User } from "../types";
+import type {
+  BatchTransactionResponse,
+  ParseResult,
+  Summary,
+  Transaction,
+  User,
+} from "../types";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
 
@@ -80,5 +86,20 @@ export const api = {
     ) as Promise<Summary>,
 
   parseText: (text: string) =>
-    request(`/parse?text=${encodeURIComponent(text)}`) as Promise<ParseResult>,
+    request(`/transactions/parse?text=${encodeURIComponent(text)}`) as Promise<
+      ParseResult
+    >,
+
+  parseTextMulti: (text: string) =>
+    request(`/transactions/parse/multi?text=${encodeURIComponent(text)}`) as Promise<
+      ParseResult
+    >,
+
+  createTransactionsBatch: (payload: {
+    items: Array<{ type: string; amount: number; description: string }>;
+  }) =>
+    request("/transactions/batch", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }) as Promise<BatchTransactionResponse>,
 };

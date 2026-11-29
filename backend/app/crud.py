@@ -1,12 +1,12 @@
 from datetime import date, datetime
-from typing import Optional
+from typing import List, Optional
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app import models
 from app.database import IST, now_ist
-from app.schemas import TransactionCreate
+from app.schemas import BatchTransactionCreate, TransactionCreate
 
 
 def create_transaction(db: Session, tx: TransactionCreate, owner_id: int) -> models.Transaction:
@@ -67,3 +67,30 @@ def get_summary(db: Session, owner_id: int, day: date):
         "sales_count": query.filter(models.Transaction.type == "sale").count(),
         "expense_count": query.filter(models.Transaction.type == "expense").count(),
     }
+
+
+def create_transactions_batch(
+    db: Session, items: List[BatchTransactionCreate], owner_id: int
+) -> List[models.Transaction]:
+    """Create multiple transactions atomically.
+
+    All items are created in a single database transaction. If any item fails
+    validation, none are saved.
+    """
+    now = now_ist()
+    created: List[models.Transaction] = []
+    for item in items:
+        db_tx = models.Transaction(
+            owner_id=owner_id,
+            type=item.type,
+            amount=item.amount,
+            description=item.description,
+            date=now,
+            created_at=now,
+        )
+        db.add(db_tx)
+        created.append(db_tx)
+    db.commit()
+    for tx in created:
+        db.refresh(tx)
+    return created

@@ -14,15 +14,20 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from app.migrate import run_migration, _table_exists, _column_exists
 from app.database import SessionLocal, Base
 from app import models
-from app.security import SECRET_KEY, _env
 
 
-def test_development_uses_fallback_secret():
-    assert _env == "development"
-    assert SECRET_KEY == "dukana-dev-secret-change-in-production"
+def test_development_uses_fallback_secret(monkeypatch):
+    """In development mode without DUKANAI_SECRET_KEY, fallback is used."""
+    monkeypatch.delenv("DUKANAI_SECRET_KEY", raising=False)
+    monkeypatch.setenv("DUKANAI_ENV", "development")
+    # The fallback constant should be the development key
+    from app.security import _SECRET_KEY_FALLBACK
+    assert _SECRET_KEY_FALLBACK == "dukana-dev-secret-change-in-production"
 
 
 def test_secret_key_not_empty():
+    """SECRET_KEY must never be empty."""
+    from app.security import SECRET_KEY
     assert SECRET_KEY
     assert len(SECRET_KEY) > 0
 

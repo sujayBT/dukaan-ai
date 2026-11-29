@@ -112,3 +112,58 @@ def test_logout_clears_session(auth_client):
     # After logout, the session cookie should be cleared
     res = auth_client.get("/api/auth/me")
     assert res.status_code == 401, res.text
+
+
+# --- Batch transaction tests ---
+
+def test_batch_create_transactions(auth_client):
+    res = auth_client.post("/api/transactions/batch", json={
+        "items": [
+            {"type": "sale", "amount": 100, "description": "rice"},
+            {"type": "sale", "amount": 50, "description": "potato"},
+            {"type": "expense", "amount": 200, "description": "transport"},
+        ]
+    })
+    assert res.status_code == 201, res.text
+    data = res.json()
+    assert data["count"] == 3
+    assert float(data["total"]) == 350.0
+    assert len(data["items"]) == 3
+
+    # Verify all transactions were saved
+    res = auth_client.get("/api/transactions")
+    assert res.status_code == 200
+    items = res.json()
+    assert len(items) == 3
+
+
+def test_batch_create_atomic_on_invalid_item(auth_client):
+    """If one item is invalid, none should be saved."""
+    # First create a valid transaction to have a baseline
+    auth_client.post("/api/transactions", json={"type": "sale", "amount": 100, "description": "existing"})
+
+    res = auth_client.post("/api/transactions/batch", json={
+        "items": [
+            {"type": "sale", "amount": 50, "description": "valid item"},
+            {"type": "invalid", "amount": 10, "description": "bad type"},
+        ]
+    })
+    assert res.status_code in (400, 422), res.text
+
+    # No new transactions should have been saved
+    res = auth_client.get("/api/transactions")
+    assert res.status_code == 200
+    items = res.json()
+    assert len(items) == 1  # Only the original transaction
+
+
+def test_batch_create_requires_auth(client):
+    res = client.post("/api/transactions/batch", json={
+        "items": [{"type": "sale", "amount": 50, "description": "test"}]
+    })
+    assert res.status_code == 401, res.text
+
+
+def test_batch_create_empty_items_rejected(auth_client):
+    res = auth_client.post("/api/transactions/batch", json={"items": []})
+    assert res.status_code in (400, 422), res.text

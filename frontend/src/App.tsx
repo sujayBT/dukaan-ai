@@ -35,6 +35,14 @@ export default function App() {
     void checkSession();
   }, []);
 
+  // When session check completes and a user is found, switch to the app view.
+  // This runs in an effect (not during render) so it's safe to call setView.
+  useEffect(() => {
+    if (!authLoading && user) {
+      setView("app");
+    }
+  }, [authLoading, user]);
+
   const refresh = useCallback(async () => {
     if (!user) return;
     setLoading(true);
@@ -85,9 +93,15 @@ export default function App() {
     }
   }, []);
 
-  // While checking session, show login screen
+  // While checking session, show a loading screen (no state updates during render)
   if (authLoading) {
-    setView("login");
+    return (
+      <div className="app">
+        <section className="card">
+          <p className="muted">Loading&hellip;</p>
+        </section>
+      </div>
+    );
   }
 
   if (view === "login") {

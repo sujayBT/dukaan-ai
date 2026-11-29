@@ -6,6 +6,24 @@ export interface User {
   created_at: string;
 }
 
+export interface ParsedItem {
+  description: string;
+  amount: number;
+  type: TxType | null;
+}
+
+export interface BatchTransactionItem {
+  type: TxType;
+  amount: number;
+  description: string;
+}
+
+export interface BatchTransactionResponse {
+  items: Transaction[];
+  total: number;
+  count: number;
+}
+
 export interface Transaction {
   id: number;
   type: TxType;
@@ -21,6 +39,9 @@ export interface ParseResult {
   description: string | null;
   confidence: "low" | "medium" | "high";
   raw: string;
+  items: ParsedItem[] | null;
+  total: number | null;
+  is_multi: boolean;
 }
 
 export interface Summary {

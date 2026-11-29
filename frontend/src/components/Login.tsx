@@ -11,6 +11,7 @@ export default function Login({
 }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,7 +21,6 @@ export default function Login({
     setSubmitting(true);
     try {
       await api.login({ username, password });
-      // api.me() returns the user info after login sets the cookie
       const user = await api.me();
       onLogin(user);
     } catch (err) {
@@ -34,8 +34,13 @@ export default function Login({
 
   return (
     <div className="auth-form">
-      <h2>Welcome to DukaanAI</h2>
-      <p className="muted">Sign in to your shopkeeper account</p>
+      <div className="auth-header">
+        <div className="auth-brand">DukaanAI</div>
+        <p className="auth-subtitle">Kirana ka hisaab, aawaaz se</p>
+      </div>
+
+      <h2>Sign In</h2>
+      <p className="muted">Enter your shopkeeper account details</p>
 
       {error && <p className="bad">{error}</p>}
 
@@ -49,18 +54,30 @@ export default function Login({
             placeholder="e.g. rajesh"
             required
             minLength={3}
+            autoComplete="username"
           />
         </div>
-        <div className="form-field">
+        <div className="form-field password-field">
           <label>Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="&bull;&bull;&bull;&bull;&bull;&bull;"
-            required
-            minLength={6}
-          />
+          <div className="password-input-wrapper">
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              required
+              minLength={6}
+              autoComplete="current-password"
+            />
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
+          </div>
         </div>
         <button className="btn btn-primary" type="submit" disabled={submitting}>
           {submitting ? "Signing in&hellip;" : "Sign In"}
@@ -74,7 +91,7 @@ export default function Login({
           className="link-button"
           onClick={onSwitchToRegister}
         >
-          Register
+          Create an account
         </button>
       </p>
     </div>

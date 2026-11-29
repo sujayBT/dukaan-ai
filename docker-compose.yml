@@ -10,7 +10,7 @@ services:
     environment:
       - DATABASE_URL=sqlite:///./data/dukana.db
       - DUKANAI_ENV=${DUKANAI_ENV:-development}
-      - DUKANAI_SECRET_KEY=${DUKANAI_SECRET_KEY}
+      - DUKANAI_SECRET_KEY=${DUKANAI_SECRET_KEY:-dev-secret-key-change-in-production}
       - DUKANAI_CORS_ORIGINS=${DUKANAI_CORS_ORIGINS:-http://localhost}
     restart: unless-stopped
 
@@ -21,7 +21,7 @@ services:
       - "80:80"
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
     environment:
       - VITE_API_BASE_URL=${VITE_API_BASE_URL:-}
     restart: unless-stopped
